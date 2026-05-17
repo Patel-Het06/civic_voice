@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if not admin %}
+
+<!-- ============= USER DASHBOARD ============= -->
+
+<!-- BIG REPORT BUTTON -->
+<a href="/complaint?mode=camera" class="big-complaint-box">
+    <span class="btn-icon">📷</span>
+    <span>Report an Issue</span>
+    <span style="font-size:0.85rem; font-weight:400; opacity:0.7; margin-left:auto">Tap to capture →</span>
+</a>
+
+<!-- CATEGORY GRID -->
+<h3>Browse by Category</h3>
+<div class="grid">
+    {% for c in [
+        'Roads & Traffic','Water Supply','Sanitation & Waste',
+        'Sewage & Drainage','Street Lighting','Public Safety',
+        'Noise & Nuisance','Parks & Public Spaces',
+        'Health & Hygiene','Civic Services',
+        'Digital & Online Services'
+    ] %}
+        <button onclick="goToComplaint('{{ c }}')">{{ c }}</button>
+    {% endfor %}
+</div>
+
+<hr>
+
+<!-- USER'S OWN COMPLAINTS -->
+<h3>Your Complaints</h3>
+
+{% if complaints %}
+    {% for c in complaints %}
+    <div class="complaint-card">
+        <span class="category-badge">{{ c.category }}</span>
+
+        <div class="complaint-meta">
+            <p><b>Description:</b> {{ c.description }}</p>
+            <p><b>Location:</b> {{ c.location }}</p>
+            {% if c.landmark %}
+                <p><b>Landmark:</b> {{ c.landmark }}</p>
+            {% endif %}
+            {% if c.created_at %}
+                <p style="font-size:0.8rem; color:var(--text-dim)">🕐 {{ c.created_at }}</p>
+            {% endif %}
+        </div>
+
+        {% if c.image %}
+            <img src="{{ url_for('static', filename='uploads/' ~ c.image) }}"
+                 class="complaint-img" alt="Complaint photo">
+        {% endif %}
+
+        <div class="timeline">
+            <span class="step {{ 'active' if c.status in ['Pending','In Progress','Resolved'] }}">
+                📋 Pending
+            </span>
+            <span class="step {{ 'active' if c.status in ['In Progress','Resolved'] }}">
+                🔧 In Progress
+            </span>
+            <span class="step {{ 'active' if c.status == 'Resolved' }}">
+                ✅ Resolved
+            </span>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <span class="empty-icon">📭</span>
+        You haven't filed any complaints yet.
+    </div>
+{% endif %}
+
+<hr>
+
+<!-- ALL CITIZEN COMPLAINTS -->
+<h3>All Citizen Complaints</h3>
+
+{% if all_complaints %}
+    {% for c in all_complaints %}
+    <div class="complaint-card">
+        <div class="citizen-row">
+            <div class="profile-letter" style="width:34px;height:34px;font-size:0.85rem;flex-shrink:0">
+                {{ c.name[0].upper() }}
+            </div>
+            <div>
+                <strong>{{ c.name }}</strong>
+                <div style="font-size:0.78rem;color:var(--text-dim)">Citizen</div>
+            </div>
+            <span class="category-badge" style="margin-bottom:0;margin-left:auto">{{ c.category }}</span>
+        </div>
+
+        <div class="complaint-meta">
+            <p><b>Description:</b> {{ c.description }}</p>
+            <p><b>Location:</b> {{ c.location }}</p>
+            {% if c.landmark %}
+                <p><b>Landmark:</b> {{ c.landmark }}</p>
+            {% endif %}
+        </div>
+
+        {% if c.image %}
+            <img src="{{ url_for('static', filename='uploads/' ~ c.image) }}"
+                 class="complaint-img" alt="Complaint photo">
+        {% endif %}
+
+        <div class="timeline">
+            <span class="step {{ 'active' if c.status in ['Pending','In Progress','Resolved'] }}">
+                📋 Pending
+            </span>
+            <span class="step {{ 'active' if c.status in ['In Progress','Resolved'] }}">
+                🔧 In Progress
+            </span>
+            <span class="step {{ 'active' if c.status == 'Resolved' }}">
+                ✅ Resolved
+            </span>
+        </div>
+
+        <div style="margin-top:12px">
+
+        <div style="display:flex;gap:10px">
+
+        <a href="/vote_real/{{c.id}}">
+        <button style="background:#22c55e">
+        👍 Real ({{c.real_count}})
+        </button>
+        </a>
+
+        <a href="/vote_fake/{{c.id}}">
+        <button style="background:#ef4444">
+        👎 Fake ({{c.fake_count}})
+        </button>
+        </a>
+
+        </div>
+
+    </div>
+
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <span class="empty-icon">🌐</span>
+        No public complaints available yet.
+    </div>
+{% endif %}
+
+{% else %}
+
+<!-- ============= ADMIN DASHBOARD ============= -->
+
+<div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+    <div>
+        <h2 style="margin-bottom:4px;">All Complaints</h2>
+        <p style="color:var(--text-muted); font-size:0.88rem;">
+            {{ complaints|length }} total complaint{{ 's' if complaints|length != 1 }}
+        </p>
+    </div>
+    <span style="
+        background: rgba(251,191,36,0.15);
+        border: 1px solid rgba(251,191,36,0.3);
+        color: #fbbf24;
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    ">⚙ Admin Panel</span>
+</div>
+
+{% if complaints %}
+{% for c in complaints %}
+<div class="complaint-card admin-card">
+
+    <!-- Citizen Profile Row -->
+    <div class="citizen-row">
+        {% if c.photo %}
+            <img src="{{ url_for('static', filename='uploads/' ~ c.photo) }}"
+                 class="profile-pic" alt="{{ c.name }}">
+        {% else %}
+            <div class="profile-letter" style="width:36px;height:36px;font-size:0.9rem;flex-shrink:0">
+                {{ c.name[0].upper() }}
+            </div>
+        {% endif %}
+        <div>
+            <strong>{{ c.name }}</strong>
+            <div style="font-size:0.78rem;color:var(--text-dim)">Citizen</div>
+        </div>
+        <span class="category-badge" style="margin-bottom:0;margin-left:auto">{{ c.category }}</span>
+    </div>
+
+    <div class="complaint-meta">
+        <p><b>Description:</b> {{ c.description }}</p>
+        <p><b>Location:</b> {{ c.location }}</p>
+        {% if c.landmark %}
+            <p><b>Landmark:</b> {{ c.landmark }}</p>
+        {% endif %}
+        {% if c.created_at %}
+            <p style="font-size:0.8rem;color:var(--text-dim)">🕐 {{ c.created_at }}</p>
+        {% endif %}
+    </div>
+
+    {% if c.image %}
+        <div style="margin-bottom:4px">
+            <label style="margin-bottom:8px;">Complaint Photo</label>
+            <br>
+            <img src="{{ url_for('static', filename='uploads/' ~ c.image) }}"
+                 class="complaint-img" alt="Complaint photo">
+        </div>
+    {% endif %}
+
+    <!-- Status Timeline -->
+    <div class="timeline" style="margin-bottom:16px;">
+        <span class="step {{ 'active' if c.status in ['Pending','In Progress','Resolved'] }}">
+            📋 Pending
+        </span>
+        <span class="step {{ 'active' if c.status in ['In Progress','Resolved'] }}">
+            🔧 In Progress
+        </span>
+        <span class="step {{ 'active' if c.status == 'Resolved' }}">
+            ✅ Resolved
+        </span>
+    </div>
+
+    <!-- Update Status -->
+    <form method="POST" action="/update_status" class="status-form">
+        <input type="hidden" name="complaint_id" value="{{ c.id }}">
+        <select name="status">
+            <option value="Pending" {{ 'selected' if c.status == 'Pending' }}>Pending</option>
+            <option value="In Progress" {{ 'selected' if c.status == 'In Progress' }}>In Progress</option>
+            <option value="Resolved" {{ 'selected' if c.status == 'Resolved' }}>Resolved</option>
+        </select>
+        <button type="submit">Update Status</button>
+    </form>
+
+    <!-- Delete -->
+    <form method="POST" action="/delete_complaint" class="delete-form">
+        <input type="hidden" name="complaint_id" value="{{ c.id }}">
+        <button type="submit" class="danger">🗑 Delete Complaint</button>
+    </form>
+
+</div>
+{% endfor %}
+
+{% else %}
+<div class="empty-state" style="padding: 60px 20px;">
+    <span class="empty-icon">✅</span>
+    No complaints to manage right now.
+</div>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}

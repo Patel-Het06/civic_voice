@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicVoice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script defer src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar" id="topbar">
+
+    <!-- LEFT: PROFILE -->
+    <div class="top-left">
+        {% if session.get('user_photo') %}
+            <img src="{{ url_for('static', filename='uploads/' ~ session['user_photo']) }}"
+                 class="profile-pic" alt="Profile">
+        {% elif session.get('user_name') %}
+            <div class="profile-letter">
+                {{ session['user_name'][0].upper() }}
+            </div>
+        {% else %}
+            <div class="profile-letter" style="background: linear-gradient(135deg,#38bdf8,#818cf8); color:white; font-size:1rem">
+                ⚙
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- CENTER: LOGO + NAME -->
+    <div class="top-center">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" class="logo" alt="Logo"
+             onerror="this.style.display='none'">
+        <span class="project-name">
+            {% if admin %}
+                CivicVoice — Admin
+            {% else %}
+                CivicVoice
+            {% endif %}
+        </span>
+    </div>
+
+    <!-- RIGHT: MENU -->
+    <div class="top-right">
+        <button class="menu-btn" onclick="toggleDrawer()" title="Menu">☰</button>
+    </div>
+</header>
+
+<!-- DRAWER OVERLAY -->
+<div id="drawer-overlay" onclick="closeDrawer()"></div>
+
+<!-- DRAWER -->
+<aside id="drawer">
+    <span class="drawer-header">Menu</span>
+    <button id="theme-toggle-btn" onclick="toggleDark()">☀️ Light Mode</button>
+    <a href="/dashboard">🏠 Dashboard</a>
+    <a href="/logout">↩ Logout</a>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main>
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for msg in messages %}
+                <div class="flash-msg">💬 {{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-brand">CivicVoice</div>
+    <p>A civic complaint platform to report, track and resolve public issues efficiently.</p>
+    <p>civicvoice.help@gmail.com</p>
+    <p style="margin-top:6px; color: var(--text-dim)">© 2026 CivicVoice</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width: 560px; margin: 10px auto;">
+    <div class="card" style="padding: 36px;">
+
+        <div style="margin-bottom: 28px;">
+            <a href="/dashboard" style="
+                display: inline-flex; align-items: center; gap: 6px;
+                font-size: 0.82rem; color: var(--text-muted);
+                text-decoration: none; margin-bottom: 20px;
+                transition: color 0.2s;
+            " onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-muted)'">
+                ← Back to Dashboard
+            </a>
+
+            <div style="display:flex; align-items:center; gap:14px;">
+                <div style="
+                    width: 52px; height: 52px;
+                    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(129,140,248,0.15));
+                    border: 1px solid rgba(56,189,248,0.25);
+                    border-radius: 16px;
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 1.5rem;
+                ">
+                    {% if mode == "camera" %}📷{% else %}📝{% endif %}
+                </div>
+                <div>
+                    <h2 style="margin-bottom:4px;">File a Complaint</h2>
+                    <p style="color:var(--text-muted); font-size:0.85rem;">
+                        {% if mode == "camera" %}Capture photo and report the issue
+                        {% else %}Report: <span style="color:var(--accent)">{{ category }}</span>{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="/add_complaint" enctype="multipart/form-data">
+
+            <!-- CASE 1: CAMERA -->
+            {% if mode == "camera" %}
+                <label>Capture Photo</label>
+                <input type="file" name="image" accept="image/*" capture required>
+
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="">Select a Category</option>
+                    <option>Roads &amp; Traffic</option>
+                    <option>Water Supply</option>
+                    <option>Sanitation &amp; Waste</option>
+                    <option>Sewage &amp; Drainage</option>
+                    <option>Street Lighting</option>
+                    <option>Public Safety</option>
+                    <option>Noise &amp; Nuisance</option>
+                    <option>Parks &amp; Public Spaces</option>
+                    <option>Health &amp; Hygiene</option>
+                    <option>Civic Services</option>
+                    <option>Digital &amp; Online Services</option>
+                </select>
+            {% endif %}
+
+            <!-- CASE 2: CATEGORY -->
+            {% if mode == "category" %}
+                <label>Complaint Title</label>
+                <input type="text" name="title" placeholder="Brief description of the issue" required>
+
+                <label>Category</label>
+                <input type="text" name="category" value="{{ category }}" readonly>
+
+                <label>Upload Photo</label>
+                <input type="file" name="image" accept="image/*" required>
+            {% endif %}
+
+            <label>Description</label>
+            <textarea name="description" placeholder="Describe the issue in detail — what you observed, how long it's been there, etc." required></textarea>
+
+            <label>Location</label>
+            <input type="text" name="location" placeholder="Street name, area, city" required>
+
+            <label>Nearby Landmark <span style="color:var(--text-dim); font-size:0.78rem; text-transform:none; letter-spacing:0">(optional)</span></label>
+            <input type="text" name="landmark" placeholder="e.g. Near City Hospital">
+
+            <button type="submit">Submit Complaint →</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
